@@ -29,7 +29,7 @@ We want a system that helps people create, learn, research, work and operate dig
 
 ## Current state
 
-AION is currently a private beta under development. The working local prototype includes Spanish chat workflows, office/document generation, memory, calculations, some source-bound research, original browser games, private entertainment offers and limited manual processing of existing audiovisual assets. We are testing persistence, local resources and natural-language edge cases. **Photorealistic video generation, general autonomous agents, public hosting and independent revenue are not yet established capabilities.** The public source snapshot will be released only after removing private materials and reviewing licenses and security boundaries.
+AION is currently a private beta under development. The working local prototype includes Spanish chat workflows, office/document generation, memory, calculations, some source-bound research, original browser games, private entertainment offers and limited manual processing of existing audiovisual assets. We are testing persistence, local resources and natural-language edge cases. **Photorealistic video generation, general autonomous agents, public hosting and independent revenue are not yet established capabilities.** The first public source examples are now available: [three original offline playable HTML games](examples/games/). Further source snapshots will be released only after removing private materials and reviewing licenses and security boundaries.
 
 ## We need collaborators
 
@@ -56,7 +56,7 @@ Do not post API tokens, passwords, private datasets, or owner/admin keys. Use sy
 
 ## Project status and license
 
-This public repository is a collaboration entry point. The private development repository and owner-only administration remain separate. A reviewed source snapshot and its licensing notices will follow; do not assume that unreleased code or third-party assets are licensed for redistribution. No production service or revenue is promised.
+This public repository is a collaboration entry point. The private development repository and owner-only administration remain separate. Further reviewed source snapshots and their licensing notices will follow; do not assume that unreleased code or third-party assets are licensed for redistribution. No production service or revenue is promised.
 
 ## En español
 
