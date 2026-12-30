@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Ruta de las auroras</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081d2b;color:#eff8ed;font:17px/1.45 system-ui,sans-serif}
+main{width:min(920px,94%);margin:0 auto;padding:24px 0 42px}.eyebrow{letter-spacing:.18em;color:#9becc8;font-size:12px;font-weight:800}h1{font-size:clamp(34px,6vw,65px);letter-spacing:-.05em;line-height:1;margin:7px 0 14px}p{margin:0 0 16px}.game{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px}
+.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:3px;padding:8px;background:#102e3e;border:1px solid #477584;border-radius:12px}
+.cell{display:grid;place-items:center;min-width:0;background:#1f4250;border-radius:4px;line-height:1;font-size:clamp(12px,4vw,25px);font-weight:bold}.wall{background:repeating-linear-gradient(45deg,#0f202e,#0f202e 5px,#203745 5px,#203745 9px)}.signal{color:#ffd47d;background:#394a49}.exit{border:2px solid #9deacb;color:#a8eecb}.player{color:#071e2a;background:#c1ffe0;border:3px solid #47b49d}.collected{color:#8ab9b1}
+aside{background:#102e3e;border:1px solid #477584;border-radius:12px;padding:18px}.counts{display:flex;gap:14px;justify-content:space-between}.counts b{display:block;font-size:29px;color:#aaf6d0}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.buttons button:first-child{grid-column:2}.buttons button:nth-child(2){grid-column:1}.buttons button:nth-child(3){grid-column:2}.buttons button:nth-child(4){grid-column:3}button{font:inherit;font-weight:bold;border:1px solid #7dbfbc;background:#184c5b;color:#eff8ed;border-radius:8px;min-height:48px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #ffd47d;outline-offset:3px}button:disabled{opacity:.5;cursor:default}#reset{width:100%;margin-top:8px;background:#264650}.status{min-height:70px;color:#ffe5a7}.key{font-size:13px;color:#c0d8d6}
+@media(max-width:700px){.game{grid-template-columns:1fr;gap:12px}main{padding-top:16px}.board{max-width:480px;margin:auto}.buttons{max-width:260px;margin:8px auto}aside{padding:12px}}
+</style>
+<body><main><div class="eyebrow">EXPLORACIÓN / AION · 01</div><h1>Ruta de las auroras</h1><p>Un observatorio aislado ha perdido tres señales. Recógelas todas y llega a la salida antes de quedarte sin movimientos.</p><noscript>Este juego necesita JavaScript local. No requiere conexión.</noscript>
+<section class="game"><div id="board" class="board" role="grid" aria-label="Mapa de ocho por ocho casillas"></div><aside>
+<div class="counts"><div>Señales<b id="signals">0/3</b></div><div>Movimientos<b id="moves"></b></div></div>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<div class="buttons"><button id="north" aria-label="Norte">↑</button><button id="west" aria-label="Oeste">←</button><button id="south" aria-label="Sur">↓</button><button id="east" aria-label="Este">→</button></div>
+<button id="reset">Reiniciar partida</button><p class="key">Flechas o WASD en el teclado; botones en pantalla táctil. Los obstáculos y bordes no gastan movimientos. La salida se abre al recoger las tres señales.</p>
+<p class="key">◆ Explorador · ✦ Señal · ▨ Obstáculo · □ Salida</p></aside></section></main>
+<script type="application/json" id="partida">{"schema":"aion.ruta.1","titulo":"Ruta de las auroras","semilla":17,"width":8,"height":8,"inicio":0,"salida":63,"senales":[6,41,53],"muros":[4,8,9,11,14,16,27,28,29,31,37,46,58],"movimientos":36,"minimo":28}</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const game=JSON.parse(el("partida").textContent);
+const directions={north:[0,-1],south:[0,1],west:[-1,0],east:[1,0]};
+const keys={ArrowUp:"north",ArrowDown:"south",ArrowLeft:"west",ArrowRight:"east",w:"north",s:"south",a:"west",d:"east"};
+const walls=new Set(game.muros), signals=new Set(game.senales);
+let pos, collected, remaining, phase;
+function paint(message){
+  const board=el("board");
+  const rows=[];
+  for(let y=0;y<game.height;y++){
+    const row=document.createElement("div");row.setAttribute("role","row");row.style.display="contents";
+    for(let x=0;x<game.width;x++){
+      const i=y*game.width+x, cell=document.createElement("div");
+      let symbol="",name="Camino",style="";
+      if(walls.has(i)){symbol="▨";name="Obstáculo";style="wall";}
+      else if(i===game.salida){symbol="□";name=collected.size===3?"Salida abierta":"Salida cerrada";style="exit";}
+      else if(signals.has(i)){symbol=collected.has(i)?"·":"✦";name=collected.has(i)?"Señal recogida":"Señal";style=collected.has(i)?"collected":"signal";}
+      if(i===pos){symbol="◆";name="Explorador, "+name;style+=" player";}
+      cell.className="cell "+style;cell.textContent=symbol;cell.setAttribute("role","gridcell");
+      cell.setAttribute("aria-label","Fila "+(y+1)+", columna "+(x+1)+": "+name);row.append(cell);
+    }
+    rows.push(row);
+  }
+  board.replaceChildren(...rows);
+  el("signals").textContent=collected.size+"/3";el("moves").textContent=String(remaining);
+  el("status").textContent=message;
+  for(const k of Object.keys(directions))el(k).disabled=phase!=="jugando";
+}
+function move(direction){
+  if(phase!=="jugando")return;
+  const [dx,dy]=directions[direction],x=pos%game.width+dx,y=Math.floor(pos/game.width)+dy;
+  if(x<0||x>=game.width||y<0||y>=game.height){paint("Borde del mapa. No gastaste movimientos.");return;}
+  const next=y*game.width+x;
+  if(walls.has(next)){paint("Obstáculo. No gastaste movimientos.");return;}
+  if(next===game.salida&&collected.size!==3){paint("La salida sigue cerrada. Busca las señales.");return;}
+  pos=next;remaining--;
+  let message="Explorando…";
+  if(signals.has(pos)&&!collected.has(pos)){collected.add(pos);message="¡Señal recuperada! "+collected.size+" de 3.";}
+  if(pos===game.salida&&collected.size===3){phase="victoria";message="¡Victoria! Recuperaste las tres señales y llegaste a la salida.";}
+  else if(remaining===0){phase="derrota";message="Derrota: se agotaron los movimientos. Reinicia para intentarlo otra vez.";}
+  paint(message);
+}
+function reset(){pos=game.inicio;collected=new Set();remaining=game.movimientos;phase="jugando";paint("Busca las tres señales y alcanza la salida.");}
+for(const k of Object.keys(directions))el(k).addEventListener("click",()=>move(k));
+document.addEventListener("keydown",event=>{
+  if(event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
+  const dir=keys[event.key]||keys[String(event.key).toLowerCase()];
+  if(dir){event.preventDefault();move(dir);}
+});
+el("reset").addEventListener("click",reset);reset();
+</script></body></html>
