@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>El faro de las voces</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e38;--sea:#165960;--paper:#f6f1e5;--rust:#a23c24;--line:#c8c3b3}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.5 system-ui,sans-serif}
+main,footer,.top{width:min(1100px,91%);margin:auto}
+.top,footer,.between{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top{min-height:64px;font-size:13px;font-weight:700}
+small,.label,footer,.edition{font: bold 12px/1.45 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.55px}
+#brand{overflow-wrap:anywhere;letter-spacing:1.2px;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+#brand:before{content:'✦';color:var(--rust);font-size:23px}
+.art{overflow:hidden;background:#102e3a;position:relative;color:var(--paper);isolation:isolate}
+.art svg{position:absolute;height:100%;right:0;top:0;z-index:-1}
+h1,h2,.boat b,h3{font-family:Georgia,'Times New Roman',serif;font-weight:normal;margin:0}
+h1{font-size:clamp(54px,6.6vw,82px);letter-spacing:-.04em;line-height:.96;padding:8px 0 0}
+h1 em{color:#ffdc91}
+header{padding:30px 4%;position:relative}
+header .label{color:#c1dfce}
+.label{color:var(--rust)}
+h2{font-size:clamp(33px,4vw,47px);letter-spacing:-.035em;line-height:1.1;margin:7px 0 14px}
+h3{font-size:25px;line-height:1.2}
+p{margin:0 0 15px}
+.grid{display:grid;grid-template-columns:42% 1fr;gap:5%;padding:32px 0 20px}
+button{color:inherit;font:inherit;cursor:pointer;background:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid #bb4f25;outline-offset:4px}
+button:disabled{cursor:default}
+.text{border:none;text-decoration:underline;text-underline-offset:4px;font-size:14px;padding:8px 0;white-space:nowrap}
+.shipyard{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:12px}
+.boat{text-align:left;border:1px solid #a6a99b;border-bottom:3px solid var(--sea);padding:16px 18px;background:#fffcf4;min-height:120px}
+.boat:not(:disabled):hover{background:#e2ebe2;border-color:var(--sea)}
+.boat b{font-size:28px;display:block;margin:4px 0 6px}
+.boat span{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.boat .time{font:bold 14px 'Courier New',monospace;color:var(--sea)}
+.boat small{font-size:11px}
+.boat.wrong{background:#f2e3d8;border-color:var(--rust);color:#89371e}
+.boat.correct{background:var(--sea);color:white;border-color:var(--sea)}
+.boat.correct .time{color:#ffe7aa}
+ol{list-style:none;padding:0;counter-reset:clue;margin:19px 0 10px}
+li{display:flex;gap:15px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);counter-increment:clue}
+li:before{content:"0" counter(clue);color:var(--rust);font:bold 13px monospace}
+summary{cursor:pointer;padding:9px 0;font-weight:600;font-size:14px}
+details p{font-size:15px;max-width:640px;margin:6px 0 14px}
+#answer{margin-top:16px;font-weight:600;color:var(--rust)}
+#story{color:var(--paper);background:var(--ink);padding:24px;margin-top:18px}
+#story p{font:21px/1.45 Georgia,serif}
+#next{border:0;background:#ffdd91;padding:12px 20px;font-weight:700;font-size:15px}
+footer{padding:15px 0 30px;border-top:1px solid var(--line);font-size:11px;flex-wrap:wrap}
+footer details{letter-spacing:0;text-transform:none;font:15px/1.5 system-ui,sans-serif}
+#progress{display:flex;gap:6px}
+#progress i{height:5px;width:28px;background:#ccc7b9}
+#progress i.on{background:var(--rust)}
+[hidden]{display:none!important}
+@media(max-width:900px){.art svg{right:-55px}.grid{gap:4%}.boat{padding:12px}.boat b{font-size:25px}}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:20px;padding-top:22px}.art svg{height:85%;top:auto;bottom:0;right:-60px}.edition{font-size:10px;letter-spacing:1px}.top{min-height:55px}.art header{padding:20px}.art h1{font-size:48px}header .label{font-size:10px}body{font-size:16px}}
+@media(max-width:560px){.art svg{height:68%;right:-65px}.art{height:209px}.art h1{font-size:42px}.boat span{font-size:13px;gap:4px}.boat small{letter-spacing:.5px}.shipyard{gap:9px}.art header{padding:19px 14px}.top{font-size:11px}.edition{width:88px;text-align:right}.boat{padding:11px}.boat b{font-size:23px}.boat .time{font-size:13px}.boat{min-height:110px}.between h3{font-size:22px}}
+</style>
+<body>
+<div class="top"><div id="brand"></div><div class="edition" id="edition"></div></div>
+<main>
+<div class="art">
+<svg viewBox="0 0 950 270" aria-hidden="true">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102e3a"/><stop offset=".62" stop-color="#2a646e"/><stop offset=".89" stop-color="#d7855b"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="#102e3a"/><stop offset="1" stop-color="#102e3a" stop-opacity="0"/></linearGradient>
+ <linearGradient id="beam"><stop stop-color="#ffdc8c" stop-opacity="0"/><stop offset="1" stop-color="#ffdc8c" stop-opacity=".85"/></linearGradient>
+ <pattern id="stars" width="147" height="89" patternUnits="userSpaceOnUse"><path d="M37 24h2m90 32h1m-56-43h1M14 71h1m56-15h1m34 22h1" stroke="#fce4b5" stroke-width="1.7"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h950v270H0z"/>
+<path fill="url(#stars)" d="M0 0h950v180H0z"/>
+<circle cx="727" cy="120" r="95" fill="#ffda91"/>
+<path d="M432 120l68-6 28-8 71 3 35 6 80 4-135 3zm335-46 97-9 31-10 55 5v13z" fill="#54808a"/>
+<path d="M430 185l98-21 75 4 25-8 34 8 38 14 95-22 60-10 95-38v114H430z" fill="#426775"/>
+<path fill="#183f50" d="M0 180h950v90H0z"/>
+<path fill="#367582" d="M461 189l260-5-27 4-134 7 60 2-191 9 10 5 192-6-88 9 130 2-59 8-192 4 12 10 161-3-99 12 108 2-12 8-188 7z"/>
+<path fill="#ffc187" d="M663 181h146l-125 5 51 3-72 3 66 3-6 3-83 2 47 3-32 3 98-3 15-22zm-51 27h61l-30 4zm-38 12h70l-41 3z"/>
+<path d="M749 74L270 20v132z" fill="url(#beam)"/>
+<path fill="#0d2934" d="M670 239l18-18 25-9 22-21 42 3 12-9 22 2 34-32 39 5 19-9 47 4v115H526l54-12 24-12z"/>
+<path fill="#091e29" d="M716 202l19-112h31l18 108zM726 88h50v7h-50zm7-24 18-15 18 15zm16-25h3v16h-3z"/>
+<path fill="#ffe2a6" d="M736 96h18l3 22h-25zm-8 46h32l3 23h-39zm-6 40h43l2 14h-48zM735 68h31v17h-31z"/>
+<path fill="#cd5937" d="M732 118h25l3 24h-32zm-8 47h39l2 17h-43z"/>
+<path d="M742 68v17m15-17v17m-30-4v7m47-7v7m-46-6h46" stroke="#102735" stroke-width="2.6"/>
+<path fill="#ffe4a3" d="M813 179v-15h10v15m7 0v-15h10v15"/>
+<path fill="none" stroke="#0d2934" stroke-width="2.5" d="M601 72q10-2 16 6 3-9 13-11m-65 30q6-1 10 4 2-6 9-7m63-42q6-2 10 4 2-6 8-7"/>
+<path fill="url(#fade)" d="M0 0h525v270H0z"/>
+</svg>
+<header><div class="label">Misterio de radio &nbsp; / &nbsp; 01</div><h1>El faro de<br><em>las voces</em></h1></header>
+</div>
+<noscript>Abre este archivo en un navegador con JavaScript para jugar sin conexión.</noscript>
+<section class="grid">
+<div>
+<div class="between"><div id="number" class="label"></div><div id="progress" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<h2 tabindex="-1" id="chapter"></h2>
+<p id="narrative"></p>
+<ol id="clues"></ol>
+<details id="help"><summary>Necesito una pista</summary><p id="hint"></p></details>
+</div>
+<div>
+<div class="between"><h3>Elige un barco</h3><button class="text" id="reset">Reiniciar</button></div>
+<div class="shipyard" id="boats"></div>
+<div role="status" id="answer"></div>
+<div id="story" hidden><p id="ending"></p><button id="next"></button></div>
+</div>
+</section>
+</main>
+<footer><details><summary>Cómo jugar</summary><p>Lee las pistas y elige el único barco que las cumple todas. Si fallas, podrás volver a intentarlo. Las tres señales recuperan una misma historia. No hay límite de tiempo.</p><p id="mode"></p></details><div>Archivo de señales &nbsp; / &nbsp; AION · V1</div></footer>
+<script type="application/json" id="partida">{"marca":"AION","publico":"grupos de amigos","modo":"Repartid las pistas en voz alta. Cada persona descarta un barco y explica por qué antes de votar.","edicion":"18 · 5F68E9","rondas":[{"titulo":"La luz prestada","historia":"El faro lleva treinta años apagado. Esta noche, cuatro barcos registran destellos. Solo uno capta también una voz. Encuentra su registro.","desenlace":"«Aquí Alba, guardiana del faro. Si oyes esto, ya has encontrado la primera cinta. La segunda viaja a bordo de un barco que todavía no ha llegado».","barcos":[{"nombre":"Siroco","hora":"20:25","rumbo":"Este","destellos":2},{"nombre":"Lirio","hora":"20:12","rumbo":"Oeste","destellos":2},{"nombre":"Dalia","hora":"20:26","rumbo":"Oeste","destellos":2},{"nombre":"Coral","hora":"20:09","rumbo":"Este","destellos":3}],"pistas":["El reloj marcaba las 20:20. La voz llegó después.","El barco navegaba hacia el oeste."],"minuto":20,"este":false,"par":true,"solucion":2},{"titulo":"La cinta salada","historia":"La boya del puerto devuelve una cinta empapada. En su caja, tres notas de Alba indican qué barco la dejó allí.","desenlace":"«Las voces que guardé eran de todos los que pasaban el invierno aquí. El puerto se quedaba vacío y yo temía olvidar cómo sonaba».","barcos":[{"nombre":"Ámbar","hora":"21:26","rumbo":"Este","destellos":7},{"nombre":"Junco","hora":"21:07","rumbo":"Este","destellos":3},{"nombre":"Vigía","hora":"21:25","rumbo":"Oeste","destellos":9},{"nombre":"Boreal","hora":"21:21","rumbo":"Este","destellos":8}],"pistas":["El reloj marcaba las 21:20. La voz llegó después.","El barco seguía el rumbo del sol al salir.","El número de destellos era impar."],"minuto":20,"este":true,"par":false,"solucion":0},{"titulo":"Una noche de vuelta","historia":"En la última página del cuaderno hay una frecuencia tachada. Un solo barco ha recibido la secuencia para encender la linterna.","desenlace":"La linterna gira. Suenan tazas, una bicicleta y un coro que se equivoca a la vez. A lo lejos se enciende una ventana. Luego otra. El pueblo se reconoce.","barcos":[{"nombre":"Mistral","hora":"22:29","rumbo":"Oeste","destellos":4},{"nombre":"Duna","hora":"22:28","rumbo":"Este","destellos":3},{"nombre":"Orza","hora":"22:13","rumbo":"Oeste","destellos":9},{"nombre":"Cobalto","hora":"22:30","rumbo":"Oeste","destellos":9}],"pistas":["La voz llegó después de las 22:19, pero antes de las 22:33.","El barco seguía el rumbo del sol al ponerse.","Al agrupar los destellos por parejas quedó uno suelto."],"minuto":26,"este":false,"par":false,"solucion":3}],"numero_edicion":18}</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const game = JSON.parse(el("partida").textContent);
+el("brand").textContent = game.marca;
+el("edition").textContent = "Edición " + game.edicion;
+el("mode").textContent = game.modo;
+let round = 0, misses = 0, hints = 0;
+const hint = [
+  "Elimina las horas más tempranas. De los barcos restantes, solo uno navega en el rumbo indicado.",
+  "El sol sale por el este y se pone por el oeste. Un número par termina en 0, 2, 4, 6 u 8.",
+  "El sol sale por el este y se pone por el oeste. Si queda un destello sin pareja, el número es impar."
+];
+function item(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+function choose(button, index) {
+  const r = game.rondas[round];
+  if (index !== r.solucion) {
+    misses++;
+    button.disabled = true;
+    button.classList.add("wrong");
+    button.querySelector("small").textContent = "Descartado";
+    el("answer").textContent = r.barcos[index].nombre + " no encaja. Comprueba las pistas y vuelve a elegir.";
+    return;
+  }
+  for (const b of el("boats").children) b.disabled = true;
+  button.classList.add("correct");
+  button.querySelector("small").textContent = "Señal";
+  const last = round === game.rondas.length - 1;
+  el("answer").textContent = last ? "Caso resuelto · Errores: " + misses + " · Ayudas: " + hints : "Señal recuperada · " + r.barcos[index].nombre;
+  el("story").hidden = false;
+  el("ending").textContent = r.desenlace;
+  el("next").textContent = last ? "Volver a jugar" : "Siguiente señal →";
+  el("next").focus({preventScroll:true});
+  el("answer").scrollIntoView({block:"nearest"});
+  el("story").scrollIntoView({block:"nearest"});
+}
+function show(move) {
+  const r = game.rondas[round];
+  el("chapter").textContent = r.titulo;
+  el("number").textContent = "Señal 0" + (round+1) + " / 03";
+  [...el("progress").children].forEach((bar, i) => bar.classList.toggle("on",i<=round));
+  el("narrative").textContent = r.historia;
+  el("clues").replaceChildren(...r.pistas.map(p=>item("li",p)));
+  el("help").open = false;
+  el("help").ontoggle = () => {
+    if (el("help").open) { hints++; el("help").ontoggle = null; }
+  };
+  el("hint").textContent = hint[round];
+  el("story").hidden = true;
+  el("answer").textContent = "";
+  el("boats").replaceChildren();
+  r.barcos.forEach((boat,i)=>{
+    const b = item("button","");
+    b.className = "boat";
+    const line = item("span",boat.hora);
+    line.className = "time";
+    line.append(item("small","Radio 0"+(i+1)));
+    const data = item("span",boat.rumbo);
+    data.append(item("span",boat.destellos+" destellos"));
+    b.append(line,item("b",boat.nombre),data);
+    b.onclick = ()=>choose(b,i);
+    el("boats").append(b);
+  });
+  if (move) { el("chapter").focus({preventScroll:true}); el("number").scrollIntoView({block:"start"}); }
+}
+function reset(){ round=0; misses=0; hints=0; show(true); }
+el("next").onclick=()=>{ if (++round===game.rondas.length) reset(); else show(true); };
+el("reset").onclick=reset;
+show(false);
+</script>
+</body>
+</html>
