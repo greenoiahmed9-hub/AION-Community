@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Lluvia estelar · AION</title>
+<style>
+:root{
+ color-scheme:dark;--bg:#060a16;--panel:#10192d;--line:#354667;
+ --ink:#f2f6ff;--muted:#a9bad4;--cyan:#84eaff;--gold:#ffda8b;--red:#ffa5a0;
+ --heading:#e6eeff;--surface:#121e35
+}
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:
+ radial-gradient(ellipse at 68% -12%,#253f69 0%,transparent 42%),
+ radial-gradient(ellipse at 2% 48%,#152043 0%,transparent 40%),
+ linear-gradient(155deg,#090f20,#060a16 65%)
+}
+main{width:min(980px,calc(100% - 32px));margin:auto;padding:28px 0 30px}
+.hero{margin-bottom:20px;display:grid;grid-template-columns:1fr auto;column-gap:20px;align-items:end}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--cyan);font-size:.72rem;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px #84eaff88}
+h1{font-size:clamp(36px,6.1vw,64px);letter-spacing:-.055em;line-height:1;margin:7px 0 9px;font-weight:800;color:var(--heading)}
+p{margin:0}.hero p{max-width:620px;color:var(--muted);font-size:.95rem}
+.badge{padding:9px 13px;border:1px solid var(--line);border-radius:8px;font-size:.73rem;font-weight:800;color:var(--muted);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;align-self:start;margin-top:8px}
+.badge::before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 1px 0;border-radius:50%;background:#a3f6c2}
+.game{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,.84fr);grid-template-areas:"field hud" "field console";gap:12px 20px;align-items:start;grid-template-rows:auto 1fr}
+.field,.hud,.console{min-width:0;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#152038,#0e1729);box-shadow:0 14px 36px #02061355}
+.field{grid-area:field;padding:14px 15px 12px}
+.field-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:var(--muted);font-size:.69rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.field-heading strong{font-size:.7rem;color:var(--cyan);font-weight:800;white-space:nowrap}
+.screen{
+ position:relative;border:1px solid #435877;border-radius:13px;padding:8px;
+ background:
+ radial-gradient(circle at 15% 11%,#d1e4ff60 0 1px,transparent 1.5px),
+ radial-gradient(circle at 81% 26%,#b4d5ff58 0 1px,transparent 1.5px),
+ radial-gradient(circle at 51% 66%,#b4d5ff40 0 1px,transparent 1.5px),
+ linear-gradient(180deg,#071223,#081122);
+ background-size:99px 111px,151px 137px,113px 97px,auto;
+ box-shadow:inset 0 0 30px #040812
+}
+.board{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));
+ width:min(100%,372px);aspect-ratio:5/7;gap:4px;padding:5px;margin:0 auto;border-radius:8px;
+ background:linear-gradient(90deg,transparent 49.8%,#7394bf20 50%,transparent 50.2%)
+}
+.row{display:contents}
+.cell{
+ display:grid;place-items:center;min-width:0;min-height:0;
+ background:linear-gradient(160deg,#1a2a4430,#12223b9c);border:1px solid #536e962c;border-radius:7px;color:#90afd6;
+ font-size:clamp(17px,3.8vw,28px);line-height:1;font-weight:850;white-space:nowrap;
+}
+.row:last-child .cell{background-color:#25456d55;border-top-color:#79d7ff70}
+.star{color:var(--gold);background:radial-gradient(circle,#73532e66,#302836);border-color:#d6a95781;text-shadow:0 0 8px #fabe6355}
+.hazard{color:var(--red);background:repeating-linear-gradient(45deg,#502b37,#502b37 5px,#3e2634 5px,#3e2634 10px);border-color:#ee92917c;text-shadow:0 0 8px #e56e6e55}
+.player{border:2px solid var(--cyan);color:var(--cyan);background-color:#1a435a;box-shadow:inset 0 0 14px #83eaff30,0 0 12px #83eaff22}
+.player.hazard{border-color:var(--red);color:var(--red)}
+.player.star{border-color:var(--gold);color:var(--gold)}
+.player.star,.player.hazard{font-size:clamp(14px,3.4vw,25px)}
+.lane-labels{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:min(100%,372px);margin:7px auto 0;padding:0 5px;color:#8da2bf;text-align:center;font-size:.66rem;font-weight:700;letter-spacing:.05em}
+.hud{grid-area:hud;padding:17px}
+.panel-heading{margin:0 0 10px;color:var(--muted);font-size:.72rem;letter-spacing:.12em;font-weight:800;text-transform:uppercase}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:13px}
+.metric{min-width:0;padding:10px 8px;border:1px solid #354d70;border-radius:9px;background:#0a1427;color:#b9c9e2;font-size:.71rem;font-weight:700;white-space:nowrap}
+.metric b{display:block;color:var(--cyan);font-size:clamp(24px,3.4vw,32px);line-height:1.04;margin:5px 0 2px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.metric:nth-child(2) b{color:var(--red)}.metric:nth-child(3) b{color:var(--gold)}
+.metric small{display:block;color:#aabedc;font-weight:500;font-size:.64rem;letter-spacing:.01em}
+.wave-line{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:.72rem;font-weight:800}
+.wave-line b{color:var(--cyan);font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:7px;margin-top:7px;appearance:none;-webkit-appearance:none;border:0;border-radius:7px;background:#0a1222;overflow:hidden}
+progress::-webkit-progress-bar{background:#0a1222;border-radius:7px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#409aca,#84eaff);border-radius:7px}
+progress::-moz-progress-bar{background:#84eaff;border-radius:7px}
+.console{grid-area:console;padding:17px}
+.status{min-height:44px;margin:0 0 12px;color:var(--gold);font-size:.94rem;font-weight:700}
+.status::before{content:"";display:inline-block;width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:currentColor}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{
+ min-width:0;min-height:50px;border:1px solid #7996bd;border-radius:9px;padding:8px 5px;color:var(--ink);font:inherit;
+ font-size:.87rem;font-weight:750;background:#213956;cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,transform .12s
+}
+button:hover:not(:disabled){background:#2c4b72;border-color:#a1dbfa}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#start{color:#05131f;background:#84eaff;border-color:#b4f4ff;font-size:.95rem}
+#start:hover:not(:disabled){background:#b4f4ff}
+#reset{background:#16233a;border-color:#617b9f}
+#reset:hover:not(:disabled){background:#233953}
+.audio-panel{margin-top:12px;padding:8px 9px;border:1px solid #354d70;border-radius:9px;background:#0b1528}
+.audio-row{display:flex;align-items:center;gap:8px}
+#sound-toggle{min-width:92px;min-height:44px;background:#16233a;border-color:#7893b8;font-size:.78rem}
+#sound-toggle[aria-pressed="true"]{background:#84eaff;color:#05131f;border-color:#b4f4ff}
+.audio-volume{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px;min-width:0;flex:1}
+.audio-volume label,.audio-volume output{color:var(--muted);font-size:.7rem;font-weight:700}
+.audio-volume output{font-variant-numeric:tabular-nums}
+#sound-volume{grid-column:span 2;width:100%;height:28px;min-width:0;margin:0;accent-color:var(--cyan);cursor:pointer}
+#sound-volume:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.audio-status{color:var(--muted);font-size:.67rem;margin-top:3px;min-height:1em}
+.hint{margin:12px 0;color:var(--muted);font-size:.78rem}
+.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.72rem;color:var(--muted)}
+kbd{font:700 .72rem/1.2 system-ui,sans-serif;color:var(--ink);border:1px solid #61799e;border-radius:4px;padding:3px 6px;background:#152039;box-shadow:0 1px 0 #7387a2}
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin:2px 0 0;color:var(--muted);font-size:.78rem}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend span:first-child{color:var(--gold)}.legend span:nth-child(2){color:var(--red)}.legend span:nth-child(3){color:var(--cyan)}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #283955;color:var(--muted);font-size:.7rem}
+.footer b{color:var(--cyan);letter-spacing:.12em}
+@media(max-width:720px){
+ main{width:calc(100% - 20px);padding:12px 0 20px}
+ .hero{margin-bottom:10px;display:block}.hero h1{font-size:clamp(32px,8vw,47px);margin:4px 0 5px}
+ .hero p{font-size:.83rem}.eyebrow{font-size:.65rem}.badge{display:none}
+ .game{grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "field" "console";grid-template-rows:auto;gap:8px}
+ .hud{padding:9px 10px}.panel-heading{font-size:.64rem;margin-bottom:6px}
+ .metrics{gap:5px;margin-bottom:7px}.metric{padding:6px 7px;font-size:.65rem}
+ .metric b{font-size:25px;margin:2px 0 0}.metric small{display:none}
+ .wave-line{font-size:.65rem}progress{height:5px;margin-top:4px}
+ .field{padding:8px 9px}.field-heading{font-size:.61rem;margin-bottom:5px}
+ .field-heading strong{font-size:.62rem}.screen{padding:5px}
+ .board,.lane-labels{width:min(100%,320px);width:min(100%,320px,max(210px,calc(71svh - 235px)))}
+ .board{gap:3px;padding:3px}.cell{border-radius:5px;font-size:clamp(17px,5vw,25px)}
+ .player.star,.player.hazard{font-size:clamp(12px,4vw,22px)}
+ .lane-labels{margin-top:4px;font-size:.59rem}
+ .console{padding:10px}.console .panel-heading{margin-bottom:5px}
+ .status{min-height:24px;margin-bottom:7px;font-size:.82rem}
+ .controls{gap:6px;grid-template-columns:1fr 1fr}
+ button{min-height:46px;font-size:.83rem}
+ .audio-panel{margin-top:8px;padding:5px 7px}
+ .audio-row{gap:6px}#sound-toggle{min-height:44px;min-width:84px;font-size:.72rem}
+ #sound-volume{height:44px}.audio-status{font-size:.65rem}
+ .hint{font-size:.74rem;margin:10px 0 7px}
+ .keys{font-size:.65rem}.legend{font-size:.74rem;gap:6px 10px}
+ .footer{font-size:.65rem;margin-top:10px;padding-top:8px}
+}
+@media(max-width:360px){.hero p{font-size:.77rem}.metric{padding:5px}.metric b{font-size:22px}.field-heading{letter-spacing:.07em}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){.cell,.player,.star,.hazard,button{border:1px solid CanvasText}.player{border:3px solid Highlight}button:focus-visible{outline:3px solid Highlight}}
+</style></head>
+<body><main>
+<header class="hero"><div><div class="eyebrow">AION Arcade / Misión 03</div><h1>Lluvia estelar</h1>
+<p>Recoge estrellas, esquiva meteoros y cruza tres tormentas. Consigue al menos 120 puntos sin perder todas las vidas.</p></div><div class="badge">Juego local · sin conexión</div></header>
+<noscript>Este arcade necesita JavaScript local. No requiere Internet.</noscript>
+<section class="game" aria-label="Panel de misión">
+ <aside class="hud" aria-label="Indicadores de la partida"><h2 class="panel-heading">Telemetría</h2>
+  <div class="metrics"><div class="metric">Puntos<b id="points">0</b><small>Meta: 120</small></div><div class="metric">Vidas<b id="lives">3</b><small>Máximo: 3</small></div><div class="metric">Nivel<b id="level">1</b><small>3 tormentas</small></div></div>
+  <div class="wave-line"><label for="wave-progress">Oleadas lanzadas</label><b id="wave-count" aria-hidden="true">0 / 36</b></div><progress id="wave-progress" max="36" value="0">0 / 36</progress>
+ </aside>
+ <section class="field" aria-label="Campo estelar"><div class="field-heading"><span>Sector de vuelo</span><strong>05 carriles · 07 filas</strong></div>
+  <div class="screen"><div id="board" class="board" role="grid" aria-label="Cinco carriles; las oleadas bajan hacia el explorador"></div><div class="lane-labels" aria-hidden="true"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></div></div>
+ </section>
+ <aside class="console" aria-label="Controles de vuelo"><h2 class="panel-heading">Control de vuelo</h2>
+  <p class="status" id="status" role="status" aria-live="polite">Pulsa Empezar para jugar.</p>
+  <div class="controls"><button id="start">Empezar</button><button id="reset">Reiniciar</button><button id="left" aria-label="Mover a la izquierda">← Izquierda</button><button id="right" aria-label="Mover a la derecha">Derecha →</button></div>
+  <section class="audio-panel" aria-label="Efectos sonoros">
+   <div class="audio-row"><button type="button" id="sound-toggle" aria-pressed="false" aria-describedby="sound-status">Sonido</button>
+    <div class="audio-volume"><label for="sound-volume">Volumen</label><output id="sound-value" for="sound-volume">40 %</output><input id="sound-volume" type="range" min="0" max="100" step="5" value="40" aria-valuetext="40 por ciento"></div></div>
+   <p class="audio-status" id="sound-status" role="status" aria-live="polite">Sonido desactivado. Actívalo si quieres efectos.</p>
+  </section>
+  <p class="hint">Teclado o botones táctiles. Cada estrella vale 10 puntos; cada meteoro cuesta una vida. Empezar/Pausa controla el reloj.</p>
+  <div class="keys"><kbd>←</kbd><kbd>→</kbd><span>o</span><kbd>A</kbd><kbd>D</kbd><span>mover</span><kbd>Espacio</kbd><span>reloj</span></div>
+  <div class="legend"><span>✦ Estrella</span><span>◆ Meteoro</span><span>△ Explorador</span></div>
+ </aside>
+</section>
+<footer class="footer"><b>AION / ARCADE 03</b><span>36 oleadas · tres velocidades · 0 conexión</span></footer>
+</main>
+<script type="application/json" id="partida">{"schema":"aion.arcade.1","titulo":"Lluvia estelar","semilla":17,"ancho":5,"alto":7,"vidas":3,"meta":120,"velocidades":[700,550,420],"oleadas":[{"estrella":3,"peligros":[1]},{"estrella":2,"peligros":[1]},{"estrella":1,"peligros":[4]},{"estrella":1,"peligros":[4]},{"estrella":1,"peligros":[0]},{"estrella":2,"peligros":[3]},{"estrella":2,"peligros":[3]},{"estrella":2,"peligros":[3]},{"estrella":2,"peligros":[1]},{"estrella":1,"peligros":[0]},{"estrella":0,"peligros":[3]},{"estrella":0,"peligros":[2]},{"estrella":1,"peligros":[0,4]},{"estrella":2,"peligros":[0,3]},{"estrella":1,"peligros":[0,4]},{"estrella":0,"peligros":[1,4]},{"estrella":0,"peligros":[3,4]},{"estrella":1,"peligros":[0,3]},{"estrella":1,"peligros":[3,4]},{"estrella":2,"peligros":[1,3]},{"estrella":3,"peligros":[2,4]},{"estrella":3,"peligros":[1,2]},{"estrella":3,"peligros":[0,2]},{"estrella":4,"peligros":[0,3]},{"estrella":3,"peligros":[0,2,4]},{"estrella":3,"peligros":[0,1,4]},{"estrella":4,"peligros":[0,1,2]},{"estrella":4,"peligros":[0,1,2]},{"estrella":3,"peligros":[0,1,4]},{"estrella":4,"peligros":[1,2,3]},{"estrella":4,"peligros":[0,1,2]},{"estrella":4,"peligros":[0,2,3]},{"estrella":4,"peligros":[0,1,2]},{"estrella":3,"peligros":[0,1,4]},{"estrella":2,"peligros":[0,1,3]},{"estrella":1,"peligros":[0,3,4]}]}</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const game=JSON.parse(el("partida").textContent);
+let state,timer=null,running=false,started=false;
+// Efectos no musicales, breves, generados localmente. El audio es optativo
+// y jamás decide ni interrumpe el juego. No se crea contexto al abrir la página.
+const sfx=(()=>{
+ const button=el("sound-toggle"),slider=el("sound-volume"),output=el("sound-value"),status=el("sound-status");
+ let enabled=false,volume=40,ctx=null,master=null,resuming=false,generation=0;
+ const active=new Set();
+ const effects={
+  inicio:{duration:.16,filter:"bandpass",from:650,to:2700,peak:.42,seed:193},
+  recogida:{duration:.085,filter:"highpass",from:3200,to:5400,peak:.38,seed:823},
+  impacto:{duration:.18,filter:"lowpass",from:1100,to:150,peak:.52,seed:149},
+  victoria:{duration:.27,filter:"bandpass",from:1450,to:4100,peak:.46,seed:479},
+  derrota:{duration:.25,filter:"lowpass",from:760,to:90,peak:.42,seed:617},
+ };
+ function cut(){
+  for(const item of Array.from(active)){
+   try{item.source.stop();}catch(_){}
+   item.cleanup();
+  }
+ }
+ function level(){
+  if(!master||!ctx)return;
+  // Máximo limitado; siempre silencio al desactivar, incluso con una
+  // reanudación pendiente. El control de volumen no inicia sonidos.
+  master.gain.setValueAtTime(enabled?volume/100*.38:0,ctx.currentTime);
+ }
+ function ui(message){
+  if(button)button.setAttribute("aria-pressed",enabled?"true":"false");
+  if(output)output.textContent=volume+" %";
+  if(slider)slider.setAttribute("aria-valuetext",volume+" por ciento");
+  if(status&&message)status.textContent=message;
+ }
+ function unavailable(){
+  enabled=false;generation++;resuming=false;cut();
+  try{level();}catch(_){}
+  // Un contexto defectuoso no se reutiliza. Cerrar solo si existe; jamás
+  // bloquear la partida esperando una promesa del sistema de sonido.
+  const old=ctx;ctx=null;master=null;
+  try{if(old&&old.state!=="closed")Promise.resolve(old.close()).catch(()=>{});}catch(_){}
+  ui("Sonido no disponible. Puedes jugar sin audio.");
+ }
+ function prepare(){
+  if(!enabled)return;
+  try{
+   if(!ctx||ctx.state==="closed"){
+    const Audio=typeof window!=="undefined"&&(window.AudioContext||window.webkitAudioContext);
+    if(!Audio){unavailable();return;}
+    ctx=new Audio();
+    master=ctx.createGain();master.connect(ctx.destination);
+   }
+   level();
+   if(ctx.state==="running"){ui("Efectos activados.");return;}
+   if(resuming)return;
+   resuming=true;
+   const own=generation,context=ctx;
+   ui("Activando efectos…");
+   Promise.resolve(context.resume()).then(()=>{
+    if(own!==generation||ctx!==context||!enabled)return;
+    resuming=false;level();
+    if(context.state==="running")ui("Efectos activados.");
+    else unavailable();
+   }).catch(()=>{if(own===generation&&ctx===context&&enabled)unavailable();});
+  }catch(_){unavailable();}
+ }
+ function setVolume(value){
+  const n=Number(value);
+  if(!Number.isFinite(n))return;
+  volume=Math.max(0,Math.min(100,Math.round(n)));
+  try{level();}catch(_){unavailable();}
+  ui();
+ }
+ function switchSound(){
+  if(enabled){
+   enabled=false;generation++;resuming=false;cut();
+   try{level();}catch(_){unavailable();return;}
+   ui("Sonido desactivado.");
+  }else{
+   enabled=true;generation++;ui("Activando efectos…");prepare();
+  }
+ }
+ // Ruido pseudoaleatorio propio, no secuencias tonales ni melodías.
+ function noise(duration,seed){
+  const rate=ctx.sampleRate;
+  const buffer=ctx.createBuffer(1,Math.max(1,Math.ceil(rate*duration)),rate);
+  const a=buffer.getChannelData(0);
+  let z=seed>>>0;
+  for(let i=0;i<a.length;i++){
+   z^=z<<13;z^=z>>>17;z^=z<<5;
+   a[i]=(z>>>0)/2147483648-1;
+  }
+  return buffer;
+ }
+ function play(kind){
+  if(!enabled||volume===0||!ctx||!master)return;
+  if(ctx.state==="closed"){unavailable();return;}
+  if(ctx.state!=="running")return;
+  const e=effects[kind];if(!e)return;
+  let source=null,filter=null,envelope=null,item=null;
+  try{
+   // Un solo efecto por transición; corta una cola anterior antes de
+   // crear el siguiente. Evita solapamientos, duplicados y acumulación.
+   cut();
+   const now=ctx.currentTime,end=now+e.duration,ceiling=Math.min(5600,ctx.sampleRate*.45);
+   source=ctx.createBufferSource();source.buffer=noise(e.duration,e.seed);
+   filter=ctx.createBiquadFilter();filter.type=e.filter;
+   filter.frequency.setValueAtTime(Math.max(20,Math.min(ceiling,e.from)),now);
+   filter.frequency.exponentialRampToValueAtTime(Math.max(20,Math.min(ceiling,e.to)),end);
+   filter.Q.setValueAtTime(.72,now);
+   envelope=ctx.createGain();
+   envelope.gain.setValueAtTime(0,now);
+   envelope.gain.linearRampToValueAtTime(e.peak,now+Math.min(.012,e.duration/5));
+   envelope.gain.linearRampToValueAtTime(0,end);
+   source.connect(filter);filter.connect(envelope);envelope.connect(master);
+   const cleanup=()=>{
+    if(item)active.delete(item);
+    for(const n of [source,filter,envelope])try{if(n)n.disconnect();}catch(_){}
+   };
+   item={source,cleanup};active.add(item);
+   source.onended=cleanup;
+   source.start(now);source.stop(end);
+  }catch(_){
+   if(item)item.cleanup();
+   else for(const n of [source,filter,envelope])try{if(n)n.disconnect();}catch(__){}
+   unavailable();
+  }
+ }
+ function transition(points,lives,phase){
+  // El desenlace prima sobre una recogida/impacto de la última oleada.
+  // Nunca se emiten dos efectos por un mismo paso.
+  if(phase!==state.fase&&state.fase!=="jugando")play(state.fase);
+  else if(state.puntos>points)play("recogida");
+  else if(state.vidas<lives)play("impacto");
+ }
+ if(button)button.addEventListener("click",switchSound);
+ if(slider)slider.addEventListener("input",()=>setVolume(slider.value));
+ ui("Sonido desactivado. Actívalo si quieres efectos.");
+ return {gesture:prepare,play,transition,cut};
+})();
+function initial(){return {paso:0,carril:Math.floor(game.ancho/2),puntos:0,vidas:game.vidas,fase:"jugando"};}
+function level(){return Math.min(game.velocidades.length-1,Math.floor(state.paso/12));}
+function advance(){
+ if(state.fase!=="jugando")return;
+ state.paso++;
+ const i=state.paso-game.alto;
+ if(i>=0&&i<game.oleadas.length){
+  const o=game.oleadas[i];
+  if(o.peligros.includes(state.carril))state.vidas--;
+  else if(o.estrella===state.carril)state.puntos+=10;
+ }
+ if(state.vidas===0)state.fase="derrota";
+ else if(i===game.oleadas.length-1)state.fase=state.puntos>=game.meta?"victoria":"derrota";
+}
+function paint(){
+ const rows=[];
+ for(let y=0;y<game.alto;y++){
+  const row=document.createElement("div");row.className="row";row.setAttribute("role","row");
+  const wave=game.oleadas[state.paso-1-y];
+  for(let x=0;x<game.ancho;x++){
+   const cell=document.createElement("div");cell.className="cell";cell.setAttribute("role","gridcell");
+   let text="",label="Carril libre";
+   if(wave&&wave.peligros.includes(x)){cell.classList.add("hazard");text="◆";label="Meteoro";}
+   else if(wave&&wave.estrella===x){cell.classList.add("star");text="✦";label="Estrella";}
+   if(y===game.alto-1&&x===state.carril){cell.classList.add("player");text=text?"△"+text:"△";label="Explorador, "+label;}
+   cell.textContent=text;cell.setAttribute("aria-label","Fila "+(y+1)+", carril "+(x+1)+": "+label);row.append(cell);
+  }
+  rows.push(row);
+ }
+ el("board").replaceChildren(...rows);
+ el("points").textContent=String(state.puntos);el("lives").textContent=String(state.vidas);el("level").textContent=String(level()+1);
+ const waveCount=Math.min(state.paso,game.oleadas.length),waveLabel=el("wave-count"),waveProgress=el("wave-progress");
+ if(waveLabel)waveLabel.textContent=waveCount+" / "+game.oleadas.length;
+ if(waveProgress){waveProgress.setAttribute("max",String(game.oleadas.length));waveProgress.setAttribute("value",String(waveCount));}
+ el("start").textContent=running?"Pausa":started?"Continuar":"Empezar";el("start").disabled=state.fase!=="jugando";
+ el("left").disabled=el("right").disabled=!running;
+ const msg=state.fase==="victoria"?"¡Victoria! Cruzaste las tres tormentas.":state.fase==="derrota"?"Derrota. Reinicia para volver a intentarlo.":running?"En marcha. Oleada "+Math.min(state.paso,game.oleadas.length)+"/"+game.oleadas.length:started?"En pausa.":"Pulsa Empezar para jugar.";
+ if(el("status").textContent!==msg)el("status").textContent=msg;
+}
+function stop(){if(timer!==null)clearTimeout(timer);timer=null;running=false;}
+function schedule(){timer=setTimeout(()=>{timer=null;if(!running)return;const points=state.puntos,lives=state.vidas,phase=state.fase;advance();if(state.fase!=="jugando")stop();paint();if(running)schedule();sfx.transition(points,lives,phase);},game.velocidades[level()]);}
+function toggle(){if(state.fase!=="jugando")return;const first=!started;if(running){stop();sfx.cut();}else{started=true;running=true;schedule();sfx.gesture();if(first)sfx.play("inicio");}paint();}
+function move(d){if(!running||state.fase!=="jugando")return;state.carril=Math.max(0,Math.min(game.ancho-1,state.carril+d));paint();}
+function reset(){stop();sfx.cut();started=false;state=initial();paint();}
+el("start").addEventListener("click",toggle);el("left").addEventListener("click",()=>move(-1));el("right").addEventListener("click",()=>move(1));el("reset").addEventListener("click",reset);
+document.addEventListener("keydown",ev=>{
+ if(ev.altKey||ev.ctrlKey||ev.metaKey||document.activeElement?.id==="sound-volume")return;
+ const key=ev.key.length===1?ev.key.toLowerCase():ev.key;
+ if(key==="ArrowLeft"||key==="a"){ev.preventDefault();move(-1);}
+ else if(key==="ArrowRight"||key==="d"){ev.preventDefault();move(1);}
+ else if(key===" "&&!ev.repeat&&document.activeElement?.tagName!=="BUTTON"){ev.preventDefault();toggle();}
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){sfx.cut();if(running){stop();paint();}}});
+reset();
+</script></body></html>
