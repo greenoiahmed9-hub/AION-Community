@@ -5,6 +5,12 @@
 
 > AION is an active research and engineering project. The vision below is a roadmap, not a claim that every capability is already implemented. We welcome developers and researchers who want to make the next version better through reproducible, evidence-based contributions.
 
+## Try AION Community now
+
+**[Download the public demo ZIP](https://github.com/greenoiahmed9-hub/AION-Community/archive/refs/heads/main.zip)** → extract it → open `index.html` in your browser. No installation, account, model download, or external script needed. [Inspect the demo source](index.html).
+
+The public test lounge contains three offline games, a deterministic weekly scenario calculator and a deterministic sprint planner. Neither workspace tool is a language model. The local-model benchmark is undergoing independent review and is not included yet. This is a safe standalone demonstration, not the private AION core or a hosted production AI. Please send reproducible feedback via [Issues](https://github.com/greenoiahmed9-hub/AION-Community/issues); the priority global-language task is [#1](https://github.com/greenoiahmed9-hub/AION-Community/issues/1).
+
 ## Vision
 
 Build a unified, adaptable AI assistant that can understand natural language, remember context with permission, plan and complete long-running tasks, recover safely after interruption, coordinate specialized agents, and produce useful artifacts. AION should be useful on modest hardware, while optionally using authorized remote compute for expensive workloads. The owner remains in control of private data, credentials, permissions, and consequential actions.
