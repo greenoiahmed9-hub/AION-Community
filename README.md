@@ -9,7 +9,7 @@
 
 **[Download the public demo ZIP](https://github.com/greenoiahmed9-hub/AION-Community/archive/refs/heads/main.zip)** → extract it → open `index.html` in your browser. No installation, account, model download, or external script needed. [Inspect the demo source](index.html).
 
-The public test lounge contains three offline games, a deterministic weekly scenario calculator and a deterministic sprint planner. Neither workspace tool is a language model. The local-model benchmark is undergoing independent review and is not included yet. This is a safe standalone demonstration, not the private AION core or a hosted production AI. Please send reproducible feedback via [Issues](https://github.com/greenoiahmed9-hub/AION-Community/issues); the priority global-language task is [#1](https://github.com/greenoiahmed9-hub/AION-Community/issues/1).
+The public test lounge contains three offline games, a deterministic weekly scenario calculator and a deterministic sprint planner. Neither workspace tool is a language model. The [local-model benchmark v0.1.1](examples/local-model-bench/) can now test already-installed local models on your own hardware. Its client passed 33/33 fixture tests and 12 independent raw transport controls; real inference performance is not yet certified. This is a safe standalone demonstration, not the private AION core or a hosted production AI. Please send reproducible feedback via [Issues](https://github.com/greenoiahmed9-hub/AION-Community/issues); the priority global-language task is [#1](https://github.com/greenoiahmed9-hub/AION-Community/issues/1).
 
 ## Vision
 
@@ -62,7 +62,7 @@ Do not post API tokens, passwords, private datasets, or owner/admin keys. Use sy
 
 ## Project status and license
 
-This public repository is a collaboration entry point. The private development repository and owner-only administration remain separate. The original public HTML/CSS/JavaScript demo source listed in [LICENSE](LICENSE) is licensed under MIT. This license does not apply to the private AION core, private data, credentials, trademarks, third-party material, model weights, or other files not expressly identified as MIT. Further reviewed source snapshots will specify their own licensing scope. No production service or revenue is promised.
+This public repository is a collaboration entry point. The private development repository and owner-only administration remain separate. The original public HTML/CSS/JavaScript and Python demo source listed in [LICENSE](LICENSE) is licensed under MIT. This license does not apply to the private AION core, private data, credentials, trademarks, third-party material, model weights, or other files not expressly identified as MIT. Further reviewed source snapshots will specify their own licensing scope. No production service or revenue is promised.
 
 ## En español
 

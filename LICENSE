@@ -7,6 +7,9 @@ Scope: This license covers only the original public source code in the following
 - examples/games/el-faro-de-las-voces.html
 - examples/games/ruta-de-las-auroras.html
 - examples/games/lluvia-estelar.html
+- examples/local-model-bench/bench.py
+- examples/local-model-bench/test_bench.py
+- examples/local-model-bench/test_transport.py
 
 It does not license private AION repositories, private data, credentials, trademarks,
 third-party material, model weights, or other files not expressly identified as MIT.
