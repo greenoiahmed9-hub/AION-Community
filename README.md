@@ -62,7 +62,7 @@ Do not post API tokens, passwords, private datasets, or owner/admin keys. Use sy
 
 ## Project status and license
 
-This public repository is a collaboration entry point. The private development repository and owner-only administration remain separate. Further reviewed source snapshots and their licensing notices will follow; do not assume that unreleased code or third-party assets are licensed for redistribution. No production service or revenue is promised.
+This public repository is a collaboration entry point. The private development repository and owner-only administration remain separate. The original public HTML/CSS/JavaScript demo source listed in [LICENSE](LICENSE) is licensed under MIT. This license does not apply to the private AION core, private data, credentials, trademarks, third-party material, model weights, or other files not expressly identified as MIT. Further reviewed source snapshots will specify their own licensing scope. No production service or revenue is promised.
 
 ## En español
 

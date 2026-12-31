@@ -8,6 +8,6 @@ These three standalone HTML/CSS/JavaScript samples come from the AION local game
 
 Structural/game-rule checks verified three unique puzzle solutions, a feasible maze exit and an arcade winning trajectory. Real-device visual and accessibility feedback is welcome. These are small original games, not a general game-generation model or production release.
 
-The HTML source is available here for inspection and suggested improvements. The private development environment, owner functions, keys and private data are not included. No general code license has yet been selected; do not assume permission for commercial redistribution.
+The HTML source is available here for inspection and suggested improvements. The private development environment, owner functions, keys and private data are not included. The original public HTML source of these three games is now available under the [MIT license](../../LICENSE). Private code, credentials, trademarks and third-party material are excluded.
 
 Please open an issue for a bug or improvement with browser/device, expected behavior, observed behavior and reproduction steps.
