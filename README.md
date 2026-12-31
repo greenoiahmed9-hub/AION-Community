@@ -63,3 +63,8 @@ This public repository is a collaboration entry point. The private development r
 AION aspira a ser una IA propia, autónoma en las tareas que tenga autorizadas, capaz de producir resultados tangibles, aprender de evidencias, recordar con permiso, coordinar especialistas y recuperar trabajos sin duplicarlos. Queremos una herramienta útil para todos, desde una consulta sencilla hasta crear una aplicación, un videojuego original, una serie realista, una investigación o un proyecto empresarial. Las capacidades se incorporarán de forma verificable, sin confundir ideas, prototipos o demostraciones con producción real.
 
 ¡Ayúdanos con propuestas, pruebas, código revisable y mejoras concretas!
+
+## Master roadmap and security collaboration
+
+- [Full living product and research roadmap](ROADMAP.md): consolidated capabilities, priorities and evidence requirements from the project's original vision through the current beta.
+- [Security policy and responsible defensive testing](SECURITY.md): scope, expected security boundaries, validation, reporting, and remediation.
