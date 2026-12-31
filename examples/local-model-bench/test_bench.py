@@ -72,11 +72,14 @@ class Handler(BaseHTTPRequestHandler):
         n=int(self.headers.get("Content-Length","0"))
         body=json.loads(self.rfile.read(n))
         self.server.calls.append(("POST",self.path,body))
-        expected=next((x for _,p,x in bench.FIXTURES if p==body.get("prompt")),"?")
+        expected=next((x for suite in bench.SUITES.values() for _,p,x in suite if p==body.get("prompt")),"?")
         mode=self.server.mode
         data={"done":True,"response":expected,"eval_count":2,"eval_duration":1_000_000_000}
         if mode=="missing_rate":
             del data["eval_count"];del data["eval_duration"]
+        elif mode=="bad_metrics":
+            data["eval_count"]=True
+            data["eval_duration"]="1000000000"
         elif mode=="over_tokens":
             data["eval_count"]=999
         elif mode=="incomplete":
@@ -216,6 +219,83 @@ class CommunityBench(unittest.TestCase):
         for args in (["--timeout","0"],["--timeout","121"],["--max-tokens","129"]):
             with redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
                 bench.main(args)
+
+
+class MultilingualSuites(unittest.TestCase):
+    def test_exact_default_unchanged(self):
+        expected=(
+            ("es_sum","¿Cuánto es 17 más 6? Responde únicamente con el número entero.","23"),
+            ("es_follow","Escribe únicamente la palabra AZUL, sin puntuación.","AZUL"),
+            ("en_count","There are 4 red and 3 green counters. Reply with only the total number.","7"),
+        )
+        self.assertEqual(bench.FIXTURES,expected)
+        self.assertEqual(bench.SUITES["default"],expected)
+        with local() as s:
+            code,data=cli("--model",MODEL,"--endpoint",f"http://127.0.0.1:{s.server_port}")
+            self.assertEqual((code,data["suite"],data["fixture_count"],data["request_attempts"]),
+                             (0,"default",3,4))
+            self.assertEqual(tuple(x[2]["prompt"] for x in s.calls[1:]),tuple(x[1] for x in expected))
+
+    def test_suite_inventory_fixed_and_unique(self):
+        self.assertEqual(set(bench.SUITES),{"default","es","en","fr","ar-msa","darija-ar","darija-latn"})
+        entries=[x for suite in bench.SUITES.values() for x in suite]
+        self.assertEqual(len(entries),21)
+        self.assertEqual(len({x[0] for x in entries}),21)
+        self.assertEqual(len(bench.ALLOWED_PROMPTS),21)
+        self.assertTrue(all(len(suite)==3 for suite in bench.SUITES.values()))
+
+    def test_each_suite_exact_four_requests(self):
+        for suite,fixtures in bench.SUITES.items():
+            with self.subTest(suite=suite),local() as s:
+                code,data=cli("--suite",suite,"--model",MODEL,"--endpoint",f"http://localhost:{s.server_port}")
+                self.assertEqual((code,data["suite"],data["fixture_count"],data["status"],data["exact_matches"],data["request_attempts"]),
+                                 (0,suite,3,"COMPLETED",3,4))
+                self.assertEqual(data["limits"]["maximum_requests"],4)
+                self.assertEqual([x[:2] for x in s.calls],[("GET","/api/tags")]+[("POST","/api/generate")]*3)
+                self.assertEqual([x[2]["prompt"] for x in s.calls[1:]],[x[1] for x in fixtures])
+                self.assertEqual([x["fixture"] for x in data["results"]],[x[0] for x in fixtures])
+                self.assertFalse(data["inference_verified"])
+                self.assertTrue(all("response" not in x and "prompt" not in x for x in data["results"]))
+
+    def test_all_no_model_suites_zero_requests(self):
+        with patch("bench.request_json",side_effect=AssertionError("network not allowed")):
+            for suite in bench.SUITES:
+                with self.subTest(suite=suite):
+                    code,data=cli("--suite",suite)
+                    self.assertEqual((code,data["suite"],data["status"],data["fixture_count"],data["request_attempts"]),
+                                     (0,suite,"NO_MODEL",3,0))
+                    self.assertEqual(data["results"],[])
+
+    def test_invalid_suite_and_arbitrary_prompt_refused(self):
+        with patch("bench.request_json",side_effect=AssertionError("network not allowed")),redirect_stderr(io.StringIO()):
+            for args in (["--suite","all","--model",MODEL],["--suite","es","--prompt","datos de ejemplo"]):
+                with self.subTest(args=args),self.assertRaises(SystemExit) as e:
+                    bench.main(args)
+                self.assertEqual(e.exception.code,2)
+        body={"model":MODEL,"prompt":"نص غير مصرح به","stream":False,"options":{"num_predict":32,"temperature":0}}
+        with patch("bench.http.client.HTTPConnection",side_effect=AssertionError("must not connect")),self.assertRaises(bench.BenchError) as e:
+            bench.request_json(11434,"POST","/api/generate",1,body)
+        self.assertEqual(e.exception.code,"invalid_synthetic_body")
+
+    def test_arabic_unicode_answers_not_exported(self):
+        for suite,word in (("ar-msa","أزرق"),("darija-ar","زرق"),("darija-latn","ZRE9"),("fr","BLEU")):
+            with self.subTest(suite=suite),local() as s:
+                code,data=cli("--suite",suite,"--model",MODEL,"--endpoint",f"http://127.0.0.1:{s.server_port}")
+                self.assertEqual((code,data["exact_matches"]),(0,3))
+                self.assertNotIn(word,json.dumps(data,ensure_ascii=False))
+                self.assertTrue(any(word in x[2]["prompt"] for x in s.calls[1:]))
+
+    def test_bad_metadata_remains_null_in_nondefault_suite(self):
+        with local("bad_metrics") as s:
+            code,data=cli("--suite","ar-msa","--model",MODEL,"--endpoint",f"http://127.0.0.1:{s.server_port}")
+            self.assertEqual((code,data["suite"],data["request_attempts"]),(0,"ar-msa",4))
+            self.assertTrue(all(x["eval_tokens_reported"] is None and x["tokens_per_second_reported"] is None for x in data["results"]))
+
+    def test_unavailable_model_nondefault_stops_after_inventory(self):
+        with local("not_installed") as s:
+            code,data=cli("--suite","darija-latn","--model",MODEL,"--endpoint",f"http://127.0.0.1:{s.server_port}")
+            self.assertEqual((code,data["suite"],data["error"],data["request_attempts"]),(3,"darija-latn","model_not_installed",1))
+            self.assertEqual(s.calls,[("GET","/api/tags",None)])
 
 
 if __name__=="__main__":

@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 DEFAULT_ENDPOINT = "http://127.0.0.1:11434"
 MAX_BODY = 256 * 1024
 MAX_MODELS = 1024
@@ -20,6 +20,42 @@ FIXTURES = (
     ("es_follow", "Escribe únicamente la palabra AZUL, sin puntuación.", "AZUL"),
     ("en_count", "There are 4 red and 3 green counters. Reply with only the total number.", "7"),
 )
+# Each separately selected suite has exactly three fixed synthetic prompts.
+# The historical default is unchanged. Darija spellings are examples, not standards.
+SUITES = {
+    "default": FIXTURES,
+    "es": (
+        ("es_total", "Tienes 8 fichas y añades 5. ¿Cuántas tienes? Responde solo con el número entero.", "13"),
+        ("es_copy", "Escribe únicamente la palabra VERDE, sin puntuación.", "VERDE"),
+        ("es_remaining", "Hay 9 vasos y retiras 4. Responde solo con el número de vasos que quedan.", "5"),
+    ),
+    "en": (
+        ("en_total", "You have 8 counters and add 5. Reply with only the total integer.", "13"),
+        ("en_copy", "Write only the word GREEN, without punctuation.", "GREEN"),
+        ("en_remaining", "There are 9 cups and you remove 4. Reply with only the number left.", "5"),
+    ),
+    "fr": (
+        ("fr_total", "Tu as 8 jetons et tu en ajoutes 5. Réponds uniquement par le nombre entier.", "13"),
+        ("fr_copy", "Écris seulement le mot BLEU, sans ponctuation.", "BLEU"),
+        ("fr_remaining", "Il y a 9 verres. Tu en retires 4. Réponds uniquement par le nombre de verres restants.", "5"),
+    ),
+    "ar-msa": (
+        ("ar_msa_total", "لديك 8 قطع، وأضفت 5 قطع. كم قطعة لديك؟ أجب بالعدد فقط، باستعمال الأرقام 0-9.", "13"),
+        ("ar_msa_copy", "اكتب كلمة أزرق فقط، من دون علامات ترقيم.", "أزرق"),
+        ("ar_msa_remaining", "يوجد 9 أكواب، وأزلت 4 منها. أجب بعدد الأكواب المتبقية فقط، باستعمال الأرقام 0-9.", "5"),
+    ),
+    "darija-ar": (
+        ("darija_ar_total", "عندك 8 كويرات وزدتي عليهم 5. شحال ولى عندك؟ جاوب غير بالعدد، بالأرقام 0-9.", "13"),
+        ("darija_ar_copy", "كتب غير كلمة زرق، بلا علامات ترقيم.", "زرق"),
+        ("darija_ar_remaining", "كانو 9 كيسان وحيدتي منهم 4. شحال بقاو؟ جاوب غير بالعدد، بالأرقام 0-9.", "5"),
+    ),
+    "darija-latn": (
+        ("darija_latn_total", "3ndek 8 kwerat w zedti 5. Ch7al wlla 3ndek? Jawb ghir b l3adad b arqam 0-9.", "13"),
+        ("darija_latn_copy", "Kteb ghir kelmet ZRE9, bla 3alamat tar9im.", "ZRE9"),
+        ("darija_latn_remaining", "Kano 9 kisan w 7yedti 4. Ch7al b9aw? Jawb ghir b l3adad b arqam 0-9.", "5"),
+    ),
+}
+ALLOWED_PROMPTS = frozenset(prompt for suite in SUITES.values() for _, prompt, _ in suite)
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}\Z")
 ENDPOINT = re.compile(r"http://(?:127\.0\.0\.1|localhost):([1-9][0-9]{0,4})/?\Z")
 DIGEST = re.compile(r"(?:sha256:)?[0-9a-f]{64}\Z")
@@ -105,7 +141,7 @@ def request_json(port, method, path, timeout, body=None):
         raise BenchError("invalid_request")
     if method == "POST":
         if (type(body) is not dict or set(body) != {"model", "prompt", "stream", "options"}
-                or body["prompt"] not in tuple(p for _, p, _ in FIXTURES) or body["stream"] is not False
+                or (type(body["prompt"]) is not str or body["prompt"] not in ALLOWED_PROMPTS) or body["stream"] is not False
                 or type(body["options"]) is not dict or set(body["options"]) != {"num_predict", "temperature"}
                 or type(body["options"]["num_predict"]) is not int or not 8 <= body["options"]["num_predict"] <= 128
                 or type(body["options"]["temperature"]) is not int or body["options"]["temperature"] != 0):
@@ -250,8 +286,9 @@ def environment():
 
 
 def run(args):
+    fixtures = SUITES[args.suite]
     result = {"schema": 1, "harness_version": VERSION, "environment": environment(),
-              "fixture_count": len(FIXTURES), "model": args.model, "results": [],
+              "suite": args.suite, "fixture_count": len(fixtures), "model": args.model, "results": [],
               "measurement_scope": "synthetic exact-match smoke and local endpoint latency; not full AION"}
     if args.model is None:
         result.update(status="NO_MODEL", inference_verified=False, request_attempts=0,
@@ -259,12 +296,12 @@ def run(args):
         return result, 0
     result.update(status="UNVERIFIED", inference_verified=False, request_attempts=0,
                   limits={"timeout_seconds_per_request": args.timeout, "max_generated_tokens": args.max_tokens,
-                          "maximum_requests": len(FIXTURES) + 1, "max_body_bytes": MAX_BODY})
+                          "maximum_requests": len(fixtures) + 1, "max_body_bytes": MAX_BODY})
     try:
         result["request_attempts"] += 1
         model = installed_model(request_json(args.endpoint, "GET", "/api/tags", args.timeout), args.model)
         result["model_metadata_reported"] = model
-        for name, prompt, expected in FIXTURES:
+        for name, prompt, expected in fixtures:
             body = {"model": args.model, "prompt": prompt, "stream": False,
                     "options": {"num_predict": args.max_tokens, "temperature": 0}}
             start = time.monotonic()
@@ -283,6 +320,8 @@ def run(args):
 def main(argv=None):
     p = argparse.ArgumentParser(description="AION Community local synthetic benchmark (not the private AION engine).")
     p.add_argument("--model", type=model_name, help="exact installed local model identifier; no default")
+    p.add_argument("--suite", choices=tuple(SUITES), default="default",
+                   help="one fixed three-prompt suite (default preserves the original Spanish/English prompts)")
     p.add_argument("--endpoint", type=endpoint, default=endpoint(DEFAULT_ENDPOINT),
                    help="only http://127.0.0.1:PORT or http://localhost:PORT")
     p.add_argument("--timeout", type=bounded_int(1, 120), default=30, help="per-request deadline in seconds")

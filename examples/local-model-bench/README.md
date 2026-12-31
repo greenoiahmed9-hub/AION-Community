@@ -23,10 +23,29 @@ python3 bench.py --model MODEL:TAG --endpoint http://127.0.0.1:11434 --timeout 6
 
 Use only an IPv4 loopback endpoint: `http://127.0.0.1:PORT` or `http://localhost:PORT` (internally forced to literal 127.0.0.1, without DNS lookup for localhost). Remote URLs, proxies, HTTPS URLs, redirects and alternate API paths are not supported. Responses with conflicting HTTP length/transfer framing, unsupported transfer codings, nonfinite JSON values or invalid Unicode scalars are rejected. The first request checks the installed model list, requiring consistent local name, positive size and digest metadata; known cloud/remote names and remote metadata are refused. This is a conservative compatibility gate, **not an attestation of where inference actually executes**.
 
-Three fixed, harmless synthetic prompts test a small Spanish arithmetic example, Spanish instruction following and English counting. The tool requests non-streamed generation with temperature zero and a bounded token count. The output includes:
+Select exactly one fixed three-prompt suite with `--suite`. The default is unchanged from v0.1.1: the original small Spanish arithmetic, Spanish instruction-following and English counting prompts. Additional suites use short arithmetic and copying tasks in one language/script.
+
+| Suite | Fixed synthetic examples |
+| --- | --- |
+| `default` | Historical Spanish/English mix (unchanged) |
+| `es` | Spanish |
+| `en` | English |
+| `fr` | French |
+| `ar-msa` | Modern Standard Arabic (Arabic script) |
+| `darija-ar` | Moroccan Darija (Arabic script, draft) |
+| `darija-latn` | Moroccan Darija (Latin script/Arabizi, draft) |
+
+```sh
+python3 bench.py --suite darija-ar
+python3 bench.py --suite fr --model MODEL:TAG --endpoint http://127.0.0.1:11434
+```
+
+The first command remains in no-model mode. Each selected suite has the same maximum of four requests per run (one inventory plus three prompts); there is deliberately no "all suites" run or custom prompt option. Arabic arithmetic cases explicitly request ASCII digits 0–9 to avoid scoring a different numeral script as a reasoning failure. Exact-match scoring strips surrounding whitespace but is otherwise literal. Darija spelling and Arabizi are not standardized, and the draft Arabic/Darija prompts need native-speaker review before making language-quality claims. Copying an indicated word is not a test of spelling competence or translation.
+
+The tool requests non-streamed generation with temperature zero and a bounded token count. The output includes:
 
 - Model identifier and size/digest **reported by the runtime**, if accepted.
-- Each prompt's end-to-end loopback response time in milliseconds and exact-match result.
+- Selected suite and stable fixture identifiers; each prompt's end-to-end loopback response time in milliseconds and exact-match result.
 - Runtime-reported evaluation token counts and rate where valid metadata exists; missing values are null, not estimates.
 - Coarse hardware context (OS, architecture, logical CPUs, Python version), not hostname, IP, username or file paths.
 
@@ -46,8 +65,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for a reproducibility checklist.
 
 ### En español
 
-Este banco autónomo y público permite comparar pequeñas pruebas de un modelo **ya instalado localmente** sin compartir el núcleo privado de AION. No descarga modelos ni utiliza servicios externos: solo acepta `127.0.0.1` (o localhost convertido a esa dirección). El runtime local debe ser de confianza y estar configurado sin nube; el banco no demuestra dónde se ejecuta realmente la inferencia. Sin indicar modelo, funciona en modo `NO_MODEL` sin conexiones. Las respuestas y métricas sintéticas no acreditan razonamiento general, agentes autónomos ni AION completo. Envía resultados, limitaciones y mejoras reproducibles mediante una PR, nunca secretos ni datos reales.
+Este banco autónomo y público permite comparar pequeñas pruebas de un modelo **ya instalado localmente** sin compartir el núcleo privado de AION. No descarga modelos ni utiliza servicios externos: solo acepta `127.0.0.1` (o localhost convertido a esa dirección). El runtime local debe ser de confianza y estar configurado sin nube; el banco no demuestra dónde se ejecuta realmente la inferencia. Sin indicar modelo, funciona en modo `NO_MODEL` sin conexiones. Las respuestas y métricas sintéticas no acreditan razonamiento general, agentes autónomos ni AION completo. Envía resultados, limitaciones y mejoras reproducibles mediante una PR, nunca secretos ni datos reales. Con `--suite` puedes seleccionar español, inglés, francés, árabe estándar o darija marroquí en escritura árabe o alfabeto latino/Arabizi. Tres ejercicios de coincidencia exacta por ejecución no demuestran fluidez ni validan una variante dialectal; las muestras de árabe/darija necesitan revisión humana nativa.
 
 ## Status and licensing
 
-Original standalone public sample v0.1.1, separate from private AION. The three original Python files are covered by the scope-specific [MIT license](../../LICENSE). No permission for unreleased private code, third-party assets or model weights is inferred. The author suite passed 33/33 localhost fixture tests; an independent reviewer reproduced 33/33 and passed 12 additional raw localhost controls. No actual model or physical GPU was used; real model benchmarks remain a community task.
+Original standalone public multilingual sample v0.2.0, based on the public v0.1.1 sample and separate from private AION. The same three original Python files are covered by the scope-specific [MIT license](../../LICENSE). No permission for unreleased private code, third-party assets or model weights is inferred. This release passed 41/41 localhost fixture tests (the original 33 plus eight new multilingual test methods, including all seven suite selections); an independent reviewer reproduced 41/41 and passed 24 additional controls. No actual model or physical GPU was used; real model benchmarks and native-speaker validation remain community tasks.
