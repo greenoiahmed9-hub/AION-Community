@@ -118,6 +118,23 @@ class Test(unittest.TestCase):
             self.assertEqual(actual["status"],expected,bits)
             passing += actual["status"]=="PASS"
         self.assertEqual(passing,2)
+    def test_baseline_source_identity_with_recomputed_evidence_pin(self):
+        # Trust baseline evidence bytes but separately expect the old source identity.
+        # A digest-valid baseline claiming another source must still be UNVERIFIED.
+        wrong = digest_bytes(b"independent invented baseline source C")
+        b = canonical(evidence(wrong, BASE))
+        r = assess(baseline=b, trusted_baseline_sha256=digest_bytes(b))
+        self.assertEqual(r["status"], "UNVERIFIED")
+    def test_report_exact_reviewer_bound_candidate_identity(self):
+        # Result must accurately identify all pinned evidence, not merely say PASS.
+        alternate = digest_bytes(b"invented candidate source D")
+        ev = canonical(evidence(alternate, CAND))
+        r = assess(candidate=ev, trusted_candidate_sha256=alternate)
+        self.assertEqual(r["status"], "PASS")
+        self.assertEqual(r["candidate_sha256"], alternate)
+        self.assertEqual(r["suite_sha256"], SH)
+        self.assertEqual(r["baseline_sha256"], digest_bytes(BB))
+        self.assertEqual(r["candidate_evidence_sha256"], digest_bytes(ev))
     def test_inputs_unmodified(self):
         before=(SB,BB,CB); assess(); self.assertEqual((SB,BB,CB),before)
 
