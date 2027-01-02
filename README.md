@@ -11,6 +11,8 @@
 
 The public test lounge contains three offline games, a deterministic weekly scenario calculator and a deterministic sprint planner. Neither workspace tool is a language model. The [local-model benchmark v0.2.0](examples/local-model-bench/) can test already-installed local models on your own hardware, with seven selectable three-prompt suites including Spanish, English, French, Modern Standard Arabic and two Darija scripts. Its client passed 41/41 fixture tests and 24 independent controls; real inference performance and language fluency are not yet certified. This is a safe standalone demonstration, not the private AION core or a hosted production AI. Please send reproducible feedback via [Issues](https://github.com/greenoiahmed9-hub/AION-Community/issues); the priority global-language task is [#1](https://github.com/greenoiahmed9-hub/AION-Community/issues/1).
 
+**Beta 6 profile advisory (candidate):** [offline resource sizing example](examples/resource-profiles/) checks declared RAM/VRAM workloads against Standard, Pro and Ultra target capacities; it does not detect hardware or certify model performance. See [the P0 roadmap](https://github.com/greenoiahmed9-hub/AION-Community/issues/7).
+
 ## Vision
 
 Build a unified, adaptable AI assistant that can understand natural language, remember context with permission, plan and complete long-running tasks, recover safely after interruption, coordinate specialized agents, and produce useful artifacts. AION should be useful on modest hardware, while optionally using authorized remote compute for expensive workloads. The owner remains in control of private data, credentials, permissions, and consequential actions.
