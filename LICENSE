@@ -11,6 +11,9 @@ Scope: This license covers only the original public source code in the following
 - examples/local-model-bench/test_bench.py
 - examples/local-model-bench/test_transport.py
 
+- examples/resource-profiles/resource_fit.py
+- examples/resource-profiles/test_resource_fit.py
+
 It does not license private AION repositories, private data, credentials, trademarks,
 third-party material, model weights, or other files not expressly identified as MIT.
 Future original public code is licensed only where expressly identified.
